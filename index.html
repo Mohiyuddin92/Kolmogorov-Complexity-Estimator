@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kolmogorov Complexity Estimator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <!-- INPUT CARD -->
+    <div class="card">
+      <div class="title">Kolmogorov Complexity Estimator</div>
+      <div class="subtitle">Mini Project – HTML + CSS + JavaScript</div>
+
+      <div class="info-box">
+        <strong>About Kolmogorov Complexity:</strong>
+        Kolmogorov complexity K(x) is the length of the shortest program that produces a string x.
+        It cannot be computed exactly, so we use compression algorithms like RLE and LZW to estimate it.
+        Better compression means lower complexity and more structure.
+      </div>
+
+      <textarea
+        id="inputText"
+        class="textarea"
+        placeholder="Enter text here to analyze complexity..."
+      ></textarea>
+
+      <div id="charCount" class="char-count">Characters: 0</div>
+
+      <div class="examples-label">Quick Examples:</div>
+      <div class="examples">
+        <button class="example-btn" data-example="random">random</button>
+        <button class="example-btn" data-example="repetitive">repetitive</button>
+        <button class="example-btn" data-example="structured">structured</button>
+        <button class="example-btn" data-example="english">english</button>
+        <button class="example-btn" data-example="pattern">pattern</button>
+      </div>
+
+      <button id="analyzeBtn" class="button" disabled>Analyze Complexity</button>
+      <button id="resetBtn" class="reset-btn">Reset</button>
+    </div>
+
+    <!-- RESULTS CARD -->
+    <div id="resultsCard" class="card hidden">
+
+      <div class="section-heading">Compression Results</div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-title">Original Size</div>
+          <div id="statOriginal" class="stat-value">0 bytes</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-title">RLE Compression</div>
+          <div id="statRLE" class="stat-value">0%</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-title">LZW Compression</div>
+          <div id="statLZW" class="stat-value">0%</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-title">Shannon Entropy</div>
+          <div id="statEntropy" class="stat-value">0 bits</div>
+        </div>
+      </div>
+
+      <!-- BEST ALGORITHM -->
+      <div id="bestAlgo" class="best-algo">Best algorithm: -</div>
+
+      <div class="classification-box">
+        <div class="classification-main" id="complexityClass">
+          Complexity: -
+        </div>
+        <div id="avgRatioText">Average compression ratio: -</div>
+      </div>
+
+      <div class="section-heading">Compression Chart</div>
+
+      <div class="chart-container">
+        <div id="chartBars" class="chart-bars"></div>
+      </div>
+
+      <button id="downloadReportBtn" class="download-btn">Download Analysis Report</button>
+
+      <div class="section-heading">Detailed Interpretation of Results</div>
+
+      <div class="explanation">
+
+        <p><strong>1. Why We Use Compression to Estimate Kolmogorov Complexity</strong><br>
+           Kolmogorov complexity K(x) tells how difficult it is to describe a string using the shortest possible
+           program. Exact K(x) is uncomputable, so we approximate it using real compression algorithms.
+           If a string compresses a lot, it has <b>low Kolmogorov complexity</b> (it can be described in a short way).
+           If it does not compress, it is closer to <b>random</b> and has high complexity.</p>
+
+        <p><strong>2. Run-Length Encoding (RLE)</strong><br>
+           RLE compresses consecutive identical characters. Example:
+           <code>aaaaaa → a6</code>. It works best when there are long runs of the same symbol
+           (e.g. images with big areas of same colour, sensor logs, simple patterns).
+           If the input is normal English text or random, RLE cannot find long runs and usually gives
+           around <b>100%</b> or worse.</p>
+
+        <p><strong>3. LZW Compression</strong><br>
+           LZW finds repeated <i>substrings</i> and stores them in a dictionary.
+           It starts with single characters and learns bigger patterns like <code>AB, ABA, ABC</code> while reading the text.
+           It is used in GIF, TIFF and some file formats. LZW works very well on structured,
+           repetitive data, but when text has many unique patterns (like natural language),
+           the dictionary overhead can sometimes make the compressed size <b>larger than the original</b>.</p>
+
+        <p><strong>4. Why Compression Ratio Sometimes Goes Above 100%</strong><br>
+           A compression ratio &gt; 100% means the algorithm made the data bigger instead of smaller.
+           This is normal when:
+           <ul>
+             <li>there are few or no repeated characters,</li>
+             <li>patterns are weak or irregular,</li>
+             <li>entropy (randomness) is high,</li>
+             <li>the text is short and encoder overhead dominates.</li>
+           </ul>
+           In such cases the algorithm still has to add dictionary entries, control bytes or counters,
+           which increases the total size.</p>
+
+        <p><strong>5. Shannon Entropy</strong><br>
+           Shannon entropy measures the average information per symbol. If every character appears
+           with equal probability (like random data), entropy is high and compression is hard.
+           If some characters repeat more often, entropy is lower and compression becomes easier.
+           The entropy value gives a <b>theoretical lower limit</b> for lossless compression.</p>
+
+        <p><strong>6. Complexity Classification</strong><br>
+           We classify the text based on the average compression ratio of RLE and LZW:
+           <ul>
+             <li><b>Low Complexity</b> – strong patterns, high compressibility.</li>
+             <li><b>Medium Complexity</b> – some structure, partly compressible.</li>
+             <li><b>High Complexity</b> – weak patterns, difficult to compress.</li>
+             <li><b>Very High Complexity</b> – almost random; size stays same or increases (&gt;100%).</li>
+           </ul>
+           This gives an intuitive label for how “structured” or “random” the string is.</p>
+
+        <p><strong>7. Best Algorithm Selection</strong><br>
+           The tool compares the compression ratios of RLE and LZW:
+           <ul>
+             <li>If <b>RLE ratio</b> is smaller → RLE is the best algorithm.</li>
+             <li>If <b>LZW ratio</b> is smaller → LZW is the best algorithm.</li>
+             <li>If both are equal → both work similarly on this data.</li>
+           </ul>
+           A smaller percentage means better compression because the compressed size is a smaller
+           fraction of the original.</p>
+
+        <p><strong>8. Practical Use</strong><br>
+           This mini project can be used to:
+           <ul>
+             <li>learn how compression algorithms behave on different inputs,</li>
+             <li>visualize the relation between entropy, compression and complexity,</li>
+             <li>decide which algorithm is suitable for which type of data,</li>
+             <li>explain Kolmogorov complexity in a practical, interactive way.</li>
+           </ul>
+        </p>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
